@@ -1,0 +1,3 @@
+import { NextResponse } from 'next/server'
+export const runtime='edge'
+export async function GET(req:Request){const {searchParams}=new URL(req.url);const q=searchParams.get('q')||'';const hl='en';const gl='US';if(!q)return NextResponse.json({suggestions:[]},{status:200});try{const u=new URL('https://suggestqueries.google.com/complete/search');u.searchParams.set('client','firefox');u.searchParams.set('ds','yt');u.searchParams.set('q',q);u.searchParams.set('hl',hl);u.searchParams.set('gl',gl);const r=await fetch(u.toString(),{headers:{'User-Agent':'TagGenie/2.4.0'}});const data=await r.json() as [string,string[]];const suggestions=Array.isArray(data?.[1])?data[1]:[];return NextResponse.json({suggestions})}catch{return NextResponse.json({suggestions:[]},{status:200})}}
